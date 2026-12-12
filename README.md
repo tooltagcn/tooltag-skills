@@ -1,13 +1,17 @@
 # ToolTag Skills
 
-Agent skills for ToolTag projects and tools. Every skill is a self-contained directory
-under `skills/` and installs with the [`skills`](https://skills.sh) CLI.
+A collection of Agent Skills for ToolTag tools and services. Each skill packages one
+capability, lives in its own directory under `skills/`, and installs independently with the
+[`skills`](https://skills.sh) CLI. `tooltag-cli` is the first entry; more will follow.
 
 ## Skills
 
 | Skill | What it does |
 | --- | --- |
 | [`tooltag-cli`](skills/tooltag-cli/SKILL.md) | Teaches an agent to use the `tooltag` CLI for local JSON, diff, codec, hash, and timestamp work, plus opening data in ToolTag web tools. Checks that the CLI is installed and installs it when it is missing. |
+
+Each row installs on its own: pass `--skill <name>` to pick one, or omit it to choose
+interactively.
 
 ## Install
 
