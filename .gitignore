@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.log
+
+# Written by `npx skills` when installing into this repository during testing
+skills-lock.json
