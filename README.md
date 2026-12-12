@@ -12,7 +12,8 @@ under `skills/` and installs with the [`skills`](https://skills.sh) CLI.
 ## Install
 
 Requirements: Node.js >= 22.20 for the `skills` CLI itself; the `tooltag` CLI it installs
-needs Node.js >= 18.
+needs Node.js >= 18. macOS, Linux, and Windows are supported: the skill uses `install.sh` on
+POSIX shells and `install.ps1` on PowerShell.
 
 Preview the skills in this repository:
 

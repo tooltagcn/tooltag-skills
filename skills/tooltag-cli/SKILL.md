@@ -12,16 +12,18 @@ fragment only — nothing is uploaded.
 
 ## Step 0 — make sure it is installed
 
-Before the first `tooltag` call in a session, verify the binary:
+Before the first `tooltag` call in a session, run:
 
 ```bash
-command -v tooltag >/dev/null 2>&1 && tooltag --version
+tooltag --version
 ```
 
 If a version prints, continue — the version is informational, the skill does not pin one.
-If the command is missing:
+If the shell reports "command not found" (POSIX) or "not recognized as the name of a cmdlet"
+(Windows), the CLI is missing:
 
-1. Check prerequisites: Node.js >= 18 (`node -v`), plus `curl` and `tar`.
+1. Check prerequisites: Node.js >= 18 (`node -v`); macOS / Linux also need `curl` and `tar`;
+   Windows 10 1803+ ships `tar.exe`.
 2. Run the official installer, telling the user which command you are running:
 
    macOS / Linux:
@@ -36,17 +38,25 @@ If the command is missing:
    irm https://raw.githubusercontent.com/tooltagcn/tooltag-cli/main/install.ps1 | iex
    ```
 
-3. Verify with `tooltag --version`.
+   The Windows installer writes `%LOCALAPPDATA%\Programs\tooltag\tooltag.cmd` and appends
+   that directory to the user `PATH`, so a new terminal is needed before `tooltag` resolves.
+
+3. Verify with `tooltag --version` (on Windows, restart the terminal or use `Get-Command tooltag`).
 4. If the installer fails (for example no release asset is published yet), fall back to a
-   source install:
+   source install — the same commands work in every shell that has Git, Node.js, and npm:
 
    ```bash
-   git clone --depth 1 https://github.com/tooltagcn/tooltag-cli.git /tmp/tooltag-cli-src
-   cd /tmp/tooltag-cli-src && npm install && make build
+   git clone --depth 1 https://github.com/tooltagcn/tooltag-cli.git
+   cd tooltag-cli
+   npm ci
+   npm run build
+   npm i -g .
    ```
 
-   `make build` type-checks, compiles, and links `~/.local/bin/tooltag`.
-5. If `~/.local/bin` is not on `PATH`, suggest `export PATH="$HOME/.local/bin:$PATH"` or
+   `npm i -g .` links the `tooltag` binary into the npm global prefix and creates a `.cmd`
+   shim on Windows. If that prefix is not writable, move it with `npm config set prefix`.
+5. If the install directory is not on `PATH`, suggest `export PATH="$HOME/.local/bin:$PATH"`
+   (macOS / Linux) or `$env:Path += ";$env:LOCALAPPDATA\Programs\tooltag"` (Windows), or
    call the absolute path.
 
 Install without asking, but print the command first. No version is pinned: the installer
@@ -76,9 +86,18 @@ Local commands accept input in three forms, highest priority first:
 
 1. An existing file path: `tooltag json fmt ./payload.json`
 2. A literal value when the path does not exist: `tooltag json fmt '{"a":1}'`
-3. stdin, through a pipe or an explicit `-`: `cat payload.json | tooltag json fmt`
+3. stdin, through a pipe or an explicit `-`: `cat payload.json | tooltag json fmt` (POSIX),
+   `Get-Content payload.json | tooltag json fmt` (PowerShell), or the same in `cmd.exe`
 
 `diff` needs two file paths; it does not read stdin.
+
+## Shell notes
+
+Commands, flags, and exit codes are identical on macOS, Linux, and Windows; only the install
+step differs. Keep examples shell-agnostic: pass literals as arguments
+(`tooltag hash sha256 "hello"`) or file paths instead of relying on `printf`. Stdin pipes
+work in `sh`, PowerShell, and `cmd.exe`; `cat` and `Get-Content` are aliases for the same
+stdin stream in PowerShell.
 
 ## Recipes
 
@@ -93,7 +112,7 @@ tooltag json validate config.json
 tooltag diff before.json after.json
 
 # Hash a string or a file
-printf 'hello' | tooltag hash sha256
+tooltag hash sha256 "hello"
 tooltag hash md5 ./artifact.bin
 
 # Convert a timestamp (seconds, milliseconds, or ISO-8601)
@@ -114,7 +133,8 @@ page on the user's machine with the data in the URL fragment.
 - Tools that need two inputs (`diff`, `json-diff`) take two sources; `-` means stdin.
 - Binary files (`.xlsx`, `.pdf`, images) are refused: `show` opens the page so the user can
   upload the file manually, and local commands exit with code 2.
-- `--browser <name>` or `BROWSER` selects the browser; `--force` skips slug validation.
+- `--browser <name>` or `BROWSER` selects the browser; `--force` skips slug validation. On
+  Windows the default browser is opened through `cmd.exe /c start`.
 
 ## Exit codes
 
