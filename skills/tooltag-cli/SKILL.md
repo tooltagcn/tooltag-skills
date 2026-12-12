@@ -18,7 +18,8 @@ Before the first `tooltag` call in a session, verify the binary:
 command -v tooltag >/dev/null 2>&1 && tooltag --version
 ```
 
-If a version prints (currently `0.1.0`), continue. If the command is missing:
+If a version prints, continue — the version is informational, the skill does not pin one.
+If the command is missing:
 
 1. Check prerequisites: Node.js >= 18 (`node -v`), plus `curl` and `tar`.
 2. Run the official installer, telling the user which command you are running:
@@ -48,8 +49,10 @@ If a version prints (currently `0.1.0`), continue. If the command is missing:
 5. If `~/.local/bin` is not on `PATH`, suggest `export PATH="$HOME/.local/bin:$PATH"` or
    call the absolute path.
 
-Install without asking, but print the command first. Do not upgrade an existing install
-automatically: if `tooltag --version` is older than `0.1.0`, mention it and continue.
+Install without asking, but print the command first. No version is pinned: the installer
+resolves the latest release, and `VERSION=x.y.z` is only for a deliberate pin. Do not
+upgrade an existing install automatically: if a command or flag is missing, print the
+installed version and ask before reinstalling the latest release.
 
 ## Command map
 
@@ -132,7 +135,9 @@ tooltag help <command> --lang en   # one command page
 tooltag help --all                 # all pages, human readable
 ```
 
-When a flag or subcommand is unclear, run the help command instead of guessing.
+When a flag or subcommand is unclear, run the help command instead of guessing. Feature-detect
+from this output rather than comparing version numbers: a flag that is absent means the
+installed CLI predates it.
 
 ## Avoid
 
