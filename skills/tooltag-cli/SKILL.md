@@ -135,6 +135,10 @@ page on the user's machine with the data in the URL fragment.
   upload the file manually, and local commands exit with code 2.
 - `--browser <name>` or `BROWSER` selects the browser; `--force` skips slug validation. On
   Windows the default browser is opened through `cmd.exe /c start`.
+- If the browser cannot be launched (exit code 3, common in sandboxed or headless agent
+  shells), the CLI still prints the URL on stdout. Hand that URL to the user as a link;
+  do not tell them to retry the browser or switch browsers. For link-only delivery use
+  `tooltag show <slug> [input] --no-open --print-url`.
 
 ## Exit codes
 
@@ -143,7 +147,7 @@ page on the user's machine with the data in the URL fragment.
 | 0 | success |
 | 1 | usage error (unknown command, unknown tool, invalid JSON) |
 | 2 | data could not be delivered (unreadable file, staging failure, binary input) |
-| 3 | browser failed to open |
+| 3 | browser failed to open (URL is still printed to stdout — give it to the user) |
 
 ## Authoritative help
 
